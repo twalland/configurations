@@ -9,28 +9,61 @@ frontend:
 # script: !include scripts.yaml
 # scene: !include scenes.yaml
 
-influxdb:
-  host: influxdb
-  port: 8086
-  database: homeassistant
-  username: thomas
-  password: homeassistant1234!
-  max_retries: 3
-  default_measurement: state
-  exclude:
-    domains:
-      - person
-      - automation
-      - binary_sensor
-  include:
-    entity_globs:
-      - sensor.energy_*
-      - sensor.heat_*
-      - sensor.julia_walland_*
-      - sensor.solarnet_*
-      - sensor.technikraum_*
-      - sensor.boesch_*
-      - sensor.power_*
+# Tariff parameters for calculating PV production savings/earnings.
+input_number:
+  pv_self_consumption_rate:
+    name: "PV Self-Consumption Rate"
+    initial: 0.3
+    min: 0
+    max: 5
+    step: 0.001
+    unit_of_measurement: "EUR/kWh"
+    mode: box
+  pv_grid_export_rate:
+    name: "PV Grid Export Rate"
+    initial: 0.05
+    min: 0
+    max: 5
+    step: 0.001
+    unit_of_measurement: "EUR/kWh"
+    mode: box
+
+sonos:
+  media_player:
+    advertise_addr: 10.1.1.2 # Your Mac Mini's LAN IP
+    hosts:
+      - 10.1.1.13 # Static IP of Sonos speaker 1
+      - 10.1.1.16 # Static IP of Sonos speaker 2
+
+# Commenting this out temporarily. The idea is to only stream daily aggregates or 5min averages 
+# for certain senors to influx-db. Currently we have a massive data duplication which is meaningless
+# since I only look at HomeAssistant. 
+#
+# Once I come back to this, we also need to clear the existing influxdb and start from scratch. 
+#
+# influxdb:
+#   host: influxdb
+#   port: 8086
+#   database: homeassistant
+#   username: thomas
+#   password: homeassistant1234!
+#   max_retries: 3
+#   default_measurement: state
+#   exclude:
+#     domains:
+#       - person
+#       - automation
+#       - binary_sensor
+#   include:
+#     entity_globs:
+#       - sensor.energy_*
+#       - sensor.heat_*
+#       - sensor.julia_walland_*
+#       - sensor.solarnet_*
+#       - sensor.technikraum_*
+#       - sensor.boesch_*
+#       - sensor.power_*
+#       - sensor.pv_*
 
 modbus:
   - name: boesch_mozart_hub
@@ -220,15 +253,6 @@ modbus:
         data_type: int16
         unit_of_measurement: "h"
         device_class: duration
-        state_class: total_increasing
-        scan_interval: 60
-
-      - name: "Boesch Verdichterstarts"
-        unique_id: boesch_verdichterstarts
-        slave: 40
-        address: 153
-        input_type: holding
-        data_type: int16
         state_class: total_increasing
         scan_interval: 60
 
@@ -619,6 +643,36 @@ template:
             {% set self_cons_w = pv_w - [0, exp_w] | max %}
             {{ [0, self_cons_w] | max | round(0) | int }}
           {% endif %}
+  
+      - name: "PV Savings"
+        unique_id: pv_savings_eur
+        unit_of_measurement: "EUR"
+        device_class: monetary
+        state_class: total
+        availability: >
+          {{ states('sensor.energy_self_consumption') | is_number
+             and states('input_number.pv_self_consumption_rate') | is_number }}
+        state: >
+          {% set raw = states('sensor.energy_self_consumption') | float %}
+          {% set unit = state_attr('sensor.energy_self_consumption', 'unit_of_measurement') %}
+          {% set rate = states('input_number.pv_self_consumption_rate') | float %}
+          {% set kwh = (raw / 1000) if unit == 'Wh' else raw %}
+          {{ (kwh * rate) | round(2) }}
+
+      - name: "PV Earnings"
+        unique_id: pv_earnings_eur
+        unit_of_measurement: "EUR"
+        device_class: monetary
+        state_class: total
+        availability: >
+          {{ states('sensor.technikraum_fronius_smartmeter_real_energy_produced') | is_number
+             and states('input_number.pv_grid_export_rate') | is_number }}
+        state: >
+          {% set raw = states('sensor.technikraum_fronius_smartmeter_real_energy_produced') | float %}
+          {% set unit = state_attr('sensor.technikraum_fronius_smartmeter_real_energy_produced', 'unit_of_measurement') %}
+          {% set rate = states('input_number.pv_grid_export_rate') | float %}
+          {% set kwh = (raw / 1000) if unit == 'Wh' else raw %}
+          {{ (kwh * rate) | round(2) }}
 
 sensor:
   - platform: integration

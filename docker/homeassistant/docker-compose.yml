@@ -9,6 +9,7 @@ services:
     privileged: true
     ports:
       - "8123:8123"
+      - "1400:1400"
     environment:
       - TZ=Europe/Vienna
 
