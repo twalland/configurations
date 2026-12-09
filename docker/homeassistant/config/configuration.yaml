@@ -120,8 +120,8 @@ modbus:
         address: 52
         input_type: holding
         data_type: int16
-        scale: 0.01
-        precision: 2
+        scale: 0.1
+        precision: 1
         unit_of_measurement: "l/min"
         state_class: measurement
         scan_interval: 60
@@ -561,6 +561,30 @@ template:
           {% set code = states('sensor.boesch_status_code') | string %}
           {{ status_map.get(code, 'Unbekannt (' ~ code ~ ')') }}
 
+      - name: "Boesch Heizkreis 1 Ist-Soll Spreizung"
+        unique_id: boesch_heizkreis1_ist_soll_spreizung
+        unit_of_measurement: "°C"
+        state_class: measurement
+        availability: >
+          {{ states('sensor.boesch_heizkreis_1_isttemperatur') | is_number
+             and states('sensor.boesch_heizkreis_1_solltemperatur') | is_number }}
+        state: >
+          {% set ist = states('sensor.boesch_heizkreis_1_isttemperatur') | float %}
+          {% set soll = states('sensor.boesch_heizkreis_1_solltemperatur') | float %}
+          {{ (ist - soll) | round(1) }}
+
+      - name: "Boesch Heizkreis 2 Ist-Soll Spreizung"
+        unique_id: boesch_heizkreis2_ist_soll_spreizung
+        unit_of_measurement: "°C"
+        state_class: measurement
+        availability: >
+          {{ states('sensor.boesch_heizkreis_2_isttemperatur') | is_number
+             and states('sensor.boesch_heizkreis_2_solltemperatur') | is_number }}
+        state: >
+          {% set ist = states('sensor.boesch_heizkreis_2_isttemperatur') | float %}
+          {% set soll = states('sensor.boesch_heizkreis_2_solltemperatur') | float %}
+          {{ (ist - soll) | round(1) }}
+
       - name: "Energy Total Consumption"
         unique_id: energy_total_consumption_wh
         unit_of_measurement: "Wh"
@@ -673,6 +697,20 @@ template:
           {% set rate = states('input_number.pv_grid_export_rate') | float %}
           {% set kwh = (raw / 1000) if unit == 'Wh' else raw %}
           {{ (kwh * rate) | round(2) }}
+
+      - name: "Bösch Spreizung WP"
+        unique_id: boesch_spreizung_wp
+        unit_of_measurement: "°C"
+        device_class: temperature
+        state_class: measurement
+        availability: >
+          {{ states('sensor.boesch_vorlauftemperatur_wp') | is_number
+             and states('sensor.boesch_ruecklauftemperatur_wp') | is_number }}
+        state: >
+          {% set vl = states('sensor.boesch_vorlauftemperatur_wp') | float %}
+          {% set rl = states('sensor.boesch_ruecklauftemperatur_wp') | float %}
+          {{ (vl - rl) | round(1) }}
+
 
 sensor:
   - platform: integration
