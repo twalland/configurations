@@ -46,6 +46,10 @@ ln /Users/thomas/Github/configurations/docker/homepage/config/docker.yaml /Users
 mkdir -p /Users/thomas/Docker/Immich
 ln -s /Users/thomas/Github/configurations/docker/immich/docker-compose.yml /Users/thomas/Docker/Immich/docker-compose.yml
 
+# Jellyfin
+mkdir -p /Users/thomas/Docker/Jellyfin
+ln -s /Users/thomas/Github/configurations/docker/jellyfin/docker-compose.yml /Users/thomas/Docker/Jellyfin/docker-compose.yml
+
 # Nextcloud
 # Has a .env file, so it needs to be created manually
 mkdir -p /Users/thomas/Docker/Nextcloud

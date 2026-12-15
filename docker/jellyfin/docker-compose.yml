@@ -1,0 +1,19 @@
+services:
+  jellyfin:
+    image: jellyfin/jellyfin:latest
+    container_name: jellyfin
+    # Optional: Run as a specific user/group (run `id` in terminal to check yours)
+    # user: 1000:1000
+    ports:
+      - 8096:8096/tcp   # Web UI (HTTP)
+      - 8920:8920/tcp   # Optional: Web UI (HTTPS, requires certificate)
+      - 7359:7359/udp   # Optional: Local network auto-discovery
+      - 1900:1900/udp   # Optional: DLNA
+    volumes:
+      - ./config:/config
+      - ./cache:/cache
+      # Update the left side of the colon to match your actual media folder paths
+      - "/Volumes/Backup 1/Media:/backup1_media:ro"
+    environment:
+      - TZ=Europe/Vienna # Change to your timezone
+    restart: unless-stopped

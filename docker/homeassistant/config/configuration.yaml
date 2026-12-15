@@ -5,7 +5,7 @@ default_config:
 frontend:
   themes: !include_dir_merge_named themes
 
-# automation: !include automations.yaml
+automation: !include automations.yaml
 # script: !include scripts.yaml
 # scene: !include scenes.yaml
 
@@ -75,6 +75,32 @@ modbus:
     timeout: 5
     sensors:
       # --- WÄRMEPUMPE (Geräte Adresse / Slave 40) ---
+      - name: "Boesch WP Eingangstemperatur"
+        unique_id: boesch_wp_eingangstemperatur
+        slave: 40
+        address: 2
+        input_type: holding
+        data_type: int16
+        scale: 0.1
+        precision: 1
+        unit_of_measurement: "°C"
+        device_class: temperature
+        state_class: measurement
+        scan_interval: 60
+
+      - name: "Boesch WP Austrittstemperatur"
+        unique_id: boesch_wp_austrittstemperatur
+        slave: 40
+        address: 1
+        input_type: holding
+        data_type: int16
+        scale: 0.1
+        precision: 1
+        unit_of_measurement: "°C"
+        device_class: temperature
+        state_class: measurement
+        scan_interval: 60
+        
       - name: "Boesch Aussentemperatur"
         unique_id: boesch_aussentemperatur
         slave: 40
@@ -583,6 +609,18 @@ template:
         state: >
           {% set ist = states('sensor.boesch_heizkreis_2_isttemperatur') | float %}
           {% set soll = states('sensor.boesch_heizkreis_2_solltemperatur') | float %}
+          {{ (ist - soll) | round(1) }}
+
+      - name: "Boesch Puffer Ist-Soll Spreizung"
+        unique_id: boesch_puffer_ist_soll_spreizung
+        unit_of_measurement: "°C"
+        state_class: measurement
+        availability: >
+          {{ states('sensor.boesch_puffer_isttemperatur') | is_number
+             and states('sensor.boesch_puffer_solltemperatur') | is_number }}
+        state: >
+          {% set ist = states('sensor.boesch_puffer_isttemperatur') | float %}
+          {% set soll = states('sensor.boesch_puffer_solltemperatur') | float %}
           {{ (ist - soll) | round(1) }}
 
       - name: "Energy Total Consumption"

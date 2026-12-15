@@ -32,7 +32,7 @@ services:
       <<: *cenv
       POCKETBASE_ENCRYPTION_KEY: ${POCKETBASE_ENCRYPTION_KEY}
       POCKETBASE_PROXY_SECRET: ${POCKETBASE_PROXY_SECRET}
-      ORIGIN: http://localhost:3400
+      ORIGIN: https://web.wanderer.orb.local/
     ports:
       - "8090:8090"
     networks:
@@ -57,7 +57,7 @@ services:
         condition: service_healthy
     environment:
       <<: *cenv
-      ORIGIN: http://localhost:3400
+      ORIGIN: https://web.wanderer.orb.local/
       BODY_SIZE_LIMIT: Infinity
       POCKETBASE_PROXY_SECRET: ${POCKETBASE_PROXY_SECRET}
       PUBLIC_POCKETBASE_URL: http://db:8090

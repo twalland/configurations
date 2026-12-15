@@ -6,7 +6,7 @@ services:
       - "8100:3000"
     environment:
       - TZ=America/New_York
-      - HOMEPAGE_ALLOWED_HOSTS=localhost:8100,127.0.0.1:8100,192.168.0.10:8100
+      - HOMEPAGE_ALLOWED_HOSTS=localhost:8100,127.0.0.1:8100,192.168.0.10:8100,homepage.homepage.orb.local
       - HOMEPAGE_VAR_IMMICH_API_KEY=DxBw6FXqakVIaHfgbCTyxLpgXut1nhBftgtYSvBPPw
     volumes:
       - ./config:/app/config
