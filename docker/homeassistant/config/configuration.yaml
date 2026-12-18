@@ -35,28 +35,12 @@ sonos:
       - 10.1.1.13 # Static IP of Sonos speaker 1
       - 10.1.1.16 # Static IP of Sonos speaker 2
 
-# Commenting this out temporarily. The idea is to only stream daily aggregates or 5min averages 
-# for certain senors to influx-db. Currently we have a massive data duplication which is meaningless
-# since I only look at HomeAssistant. 
-#
-# Once I come back to this, we also need to clear the existing influxdb and start from scratch. 
-#
-# influxdb:
-#   host: influxdb
-#   port: 8086
-#   database: homeassistant
-#   username: thomas
-#   password: homeassistant1234!
-#   max_retries: 3
-#   default_measurement: state
-#   exclude:
-#     domains:
-#       - person
-#       - automation
-#       - binary_sensor
-#   include:
-#     entity_globs:
-#       - sensor.energy_*
+influxdb:
+  max_retries: 3
+  default_measurement: state
+  include:
+    entity_globs:
+      - sensor.influxdb_*
 #       - sensor.heat_*
 #       - sensor.julia_walland_*
 #       - sensor.solarnet_*
@@ -575,17 +559,17 @@ template:
           {% set status_map = {
             '0': 'Standby',
             '1': 'Alarm',
-            '2': 'Warmwasser (TWE)',
-            '3': 'Kühlen',
-            '4': 'Heizen',
-            '5': 'Abtauung',
-            '6': 'Vorbereitung',
-            '7': 'Blockiert',
-            '8': 'EVU Sperre',
-            '9': 'Nicht verfügbar'
+            '2': 'Water',
+            '3': 'Cooling',
+            '4': 'Heating',
+            '5': 'Defrosting',  
+            '6': 'Preparation',
+            '7': 'Blocked',
+            '8': 'Grid Lock',
+            '9': 'Not Available'
           } %}
           {% set code = states('sensor.boesch_status_code') | string %}
-          {{ status_map.get(code, 'Unbekannt (' ~ code ~ ')') }}
+          {{ status_map.get(code, 'Unknown (' ~ code ~ ')') }}
 
       - name: "Boesch Heizkreis 1 Ist-Soll Spreizung"
         unique_id: boesch_heizkreis1_ist_soll_spreizung
@@ -749,6 +733,77 @@ template:
           {% set rl = states('sensor.boesch_ruecklauftemperatur_wp') | float %}
           {{ (vl - rl) | round(1) }}
 
+      - name: "Power Boesch Heat Pump Loss"
+        unique_id: power_boesch_heat_pump_loss_kw
+        unit_of_measurement: "kW"
+        device_class: power
+        state_class: measurement
+        availability: >
+          {{ states('sensor.boesch_aktuelle_elektrische_leistung_gesamt') | is_number
+             and states('sensor.boesch_aktuelle_elektrische_leistung_heizen') | is_number
+             and states('sensor.boesch_aktuelle_elektrische_leistung_twe') | is_number }}
+        state: >
+          {% set tot = states('sensor.boesch_aktuelle_elektrische_leistung_gesamt') | float(0) %}
+          {% set htg = states('sensor.boesch_aktuelle_elektrische_leistung_heizen') | float(0) %}
+          {% set twe = states('sensor.boesch_aktuelle_elektrische_leistung_twe') | float(0) %}
+          {% set loss_kw = tot - htg - twe %}
+          {{ [0, loss_kw] | max | round(2) }}
+      
+      - name: "Heat Pump Active Load"
+        unique_id: heat_pump_active_load
+        unit_of_measurement: "W"
+        device_class: power
+        state_class: measurement
+        icon: >
+          {% set h_raw = states('sensor.boesch_aktuelle_elektrische_leistung_heizen') | float(0) %}
+          {% set h = h_raw * 1000 if state_attr('sensor.boesch_aktuelle_elektrische_leistung_heizen', 'unit_of_measurement') == 'kW' else h_raw %}
+          {% set w_raw = states('sensor.boesch_aktuelle_elektrische_leistung_twe') | float(0) %}
+          {% set w = w_raw * 1000 if state_attr('sensor.boesch_aktuelle_elektrische_leistung_twe', 'unit_of_measurement') == 'kW' else w_raw %}
+          {% set l_raw = states('sensor.power_boesch_heat_pump_loss') | float(0) %}
+          {% set l = l_raw * 1000 if state_attr('sensor.power_boesch_heat_pump_loss', 'unit_of_measurement') == 'kW' else l_raw %}
+          {% if h > 10 %}
+            mdi:radiator
+          {% elif w > 10 %}
+            mdi:water-boiler
+          {% elif l > 10 %}
+            mdi:flash-alert-outline
+          {% else %}
+            mdi:heat-pump-outline
+          {% endif %}
+        state: >
+          {% set h_raw = states('sensor.boesch_aktuelle_elektrische_leistung_heizen') | float(0) %}
+          {% set h = h_raw * 1000 if state_attr('sensor.boesch_aktuelle_elektrische_leistung_heizen', 'unit_of_measurement') == 'kW' else h_raw %}
+          {% set w_raw = states('sensor.boesch_aktuelle_elektrische_leistung_twe') | float(0) %}
+          {% set w = w_raw * 1000 if state_attr('sensor.boesch_aktuelle_elektrische_leistung_twe', 'unit_of_measurement') == 'kW' else w_raw %}
+          {% set l_raw = states('sensor.power_boesch_heat_pump_loss') | float(0) %}
+          {% set l = l_raw * 1000 if state_attr('sensor.power_boesch_heat_pump_loss', 'unit_of_measurement') == 'kW' else l_raw %}
+          {% if h > 10 %}
+            {{ h | round(0) }}
+          {% elif w > 10 %}
+            {{ w | round(0) }}
+          {% elif l > 10 %}
+            {{ l | round(0) }}
+          {% else %}
+            0
+          {% endif %}
+        attributes:
+          mode: >
+            {% set h_raw = states('sensor.boesch_aktuelle_elektrische_leistung_heizen') | float(0) %}
+            {% set h = h_raw * 1000 if state_attr('sensor.boesch_aktuelle_elektrische_leistung_heizen', 'unit_of_measurement') == 'kW' else h_raw %}
+            {% set w_raw = states('sensor.boesch_aktuelle_elektrische_leistung_twe') | float(0) %}
+            {% set w = w_raw * 1000 if state_attr('sensor.boesch_aktuelle_elektrische_leistung_twe', 'unit_of_measurement') == 'kW' else w_raw %}
+            {% set l_raw = states('sensor.power_boesch_heat_pump_loss') | float(0) %}
+            {% set l = l_raw * 1000 if state_attr('sensor.power_boesch_heat_pump_loss', 'unit_of_measurement') == 'kW' else l_raw %}
+            {% if h > 10 %}
+              Heating
+            {% elif w > 10 %}
+              Water
+            {% elif l > 10 %}
+              Defrost
+            {% else %}
+              Idle
+            {% endif %}
+
 
 sensor:
   - platform: integration
@@ -800,3 +855,140 @@ sensor:
     unit_time: h
     round: 3
     method: left
+  # --- INFLUX EXPORT ---
+  - platform: statistics
+    name: "InfluxDB Aussentemperatur"
+    unique_id: influxdb_aussentemperatur
+    entity_id: sensor.boesch_heizkreis_aussentemperatur
+    state_characteristic: mean
+    max_age:
+      minutes: 5
+    precision: 1
+  - platform: statistics
+    name: "InfluxDB Energy Total Consumption"
+    unique_id: influxdb_energy_total_consumption
+    entity_id: sensor.energy_total_consumption
+    state_characteristic: mean
+    max_age:
+      minutes: 5
+    precision: 1
+  - platform: statistics
+    name: "InfluxDB Energy Solar Self Consumption"
+    unique_id: influxdb_energy_solar_self_consumption
+    entity_id: sensor.energy_self_consumption
+    state_characteristic: mean
+    max_age:
+      minutes: 5
+    precision: 1
+  - platform: statistics
+    name: "InfluxDB Energy Heat Pump Loss Electric"
+    unique_id: influxdb_energy_heat_pump_loss_electric
+    entity_id: sensor.energy_boesch_heat_pump_loss
+    state_characteristic: mean
+    max_age:
+      minutes: 5
+    precision: 3
+  - platform: statistics
+    name: "InfluxDB Energy Heat Pump Total Electric"
+    unique_id: influxdb_energy_heat_pump_total_electric
+    entity_id: sensor.energy_boesch_heat_pump_total
+    state_characteristic: mean
+    max_age:
+      minutes: 5
+    precision: 3
+  - platform: statistics
+    name: "InfluxDB Energy Heat Pump Heating Electric"
+    unique_id: influxdb_energy_heat_pump_heating_electric
+    entity_id: sensor.energy_boesch_heat_pump_heating
+    state_characteristic: mean
+    max_age:
+      minutes: 5
+    precision: 3
+  - platform: statistics
+    name: "InfluxDB Energy Heat Pump Water Electric"
+    unique_id: influxdb_energy_heat_pump_water_electric
+    entity_id: sensor.energy_boesch_heat_pump_water
+    state_characteristic: mean
+    max_age:
+      minutes: 5
+    precision: 3
+  - platform: statistics
+    name: "InfluxDB Energy Heat Pump Total Heat"
+    unique_id: influxdb_energy_heat_pump_total_heat
+    entity_id: sensor.heat_boesch_heat_pump_total
+    state_characteristic: mean
+    max_age:
+      minutes: 5
+    precision: 3
+  - platform: statistics
+    name: "InfluxDB Energy Heat Pump Heating Heat"
+    unique_id: influxdb_energy_heat_pump_heating_heat
+    entity_id: sensor.heat_boesch_heat_pump_heating
+    state_characteristic: mean
+    max_age:
+      minutes: 5
+    precision: 3
+  - platform: statistics
+    name: "InfluxDB Energy Heat Pump Water Heat"
+    unique_id: influxdb_energy_heat_pump_water_heat
+    entity_id: sensor.heat_boesch_heat_pump_water
+    state_characteristic: mean
+    max_age:
+      minutes: 5
+    precision: 3
+  - platform: statistics
+    name: "InfluxDB Energy Household"
+    unique_id: influxdb_energy_household
+    entity_id: sensor.energy_household
+    state_characteristic: mean
+    max_age:
+      minutes: 5
+    precision: 1
+  - platform: statistics
+    name: "InfluxDB Energy Solar Total Produced"
+    unique_id: influxdb_energy_solar_total_produced
+    entity_id: sensor.technikraum_wechselrichter_pv_energy_total
+    state_characteristic: mean
+    max_age:
+      minutes: 5
+    precision: 1
+  - platform: statistics
+    name: "InfluxDB Energy Grid Import"
+    unique_id: influxdb_energy_grid_import
+    entity_id: sensor.technikraum_fronius_smartmeter_real_energy_consumed
+    state_characteristic: mean
+    max_age:
+      minutes: 5
+    precision: 1
+  - platform: statistics
+    name: "InfluxDB Energy Grid Export"
+    unique_id: influxdb_energy_grid_export
+    entity_id: sensor.technikraum_fronius_smartmeter_real_energy_produced
+    state_characteristic: mean
+    max_age:
+      minutes: 5
+    precision: 1
+  - platform: statistics
+    name: "InfluxDB Energy Battery Discharging"
+    unique_id: influxdb_energy_battery_discharging
+    entity_id: sensor.julia_walland_battery_discharging_energy_total
+    state_characteristic: mean
+    max_age:
+      minutes: 5
+    precision: 1
+  - platform: statistics
+    name: "InfluxDB Energy Battery Charging"
+    unique_id: influxdb_energy_battery_charging
+    entity_id: sensor.julia_walland_battery_charging_energy_total
+    state_characteristic: mean
+    max_age:
+      minutes: 5
+    precision: 1
+  - platform: statistics
+    name: "InfluxDB Solar Relative Autonomy"
+    unique_id: influxdb_solar_relative_autonomy
+    entity_id: sensor.solarnet_relative_autonomy
+    state_characteristic: mean
+    max_age:
+      minutes: 5
+    precision: 1

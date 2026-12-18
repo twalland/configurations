@@ -55,6 +55,10 @@ ln -s /Users/thomas/Github/configurations/docker/jellyfin/docker-compose.yml /Us
 mkdir -p /Users/thomas/Docker/Nextcloud
 ln -s /Users/thomas/Github/configurations/docker/nextcloud/docker-compose.yml /Users/thomas/Docker/Nextcloud/docker-compose.yml
 
+# Nginx Proxy Manager
+mkdir -p /Users/thomas/Docker/Nginx
+ln -s /Users/thomas/Github/configurations/docker/nginx/docker-compose.yml /Users/thomas/Docker/Nginx/docker-compose.yml
+
 # Plex
 # Has a .env file, so it needs to be created manually
 mkdir -p /Users/thomas/Docker/Plex
