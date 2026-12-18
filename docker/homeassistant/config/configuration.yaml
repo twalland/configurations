@@ -35,19 +35,12 @@ sonos:
       - 10.1.1.13 # Static IP of Sonos speaker 1
       - 10.1.1.16 # Static IP of Sonos speaker 2
 
-influxdb:
-  max_retries: 3
-  default_measurement: state
-  include:
-    entity_globs:
-      - sensor.influxdb_*
-#       - sensor.heat_*
-#       - sensor.julia_walland_*
-#       - sensor.solarnet_*
-#       - sensor.technikraum_*
-#       - sensor.boesch_*
-#       - sensor.power_*
-#       - sensor.pv_*
+# influxdb:
+#   max_retries: 3
+#   default_measurement: state
+#   include:
+#     entity_globs:
+#       - sensor.influxdb_*
 
 modbus:
   - name: boesch_mozart_hub
@@ -856,139 +849,139 @@ sensor:
     round: 3
     method: left
   # --- INFLUX EXPORT ---
-  - platform: statistics
-    name: "InfluxDB Aussentemperatur"
-    unique_id: influxdb_aussentemperatur
-    entity_id: sensor.boesch_heizkreis_aussentemperatur
-    state_characteristic: mean
-    max_age:
-      minutes: 5
-    precision: 1
-  - platform: statistics
-    name: "InfluxDB Energy Total Consumption"
-    unique_id: influxdb_energy_total_consumption
-    entity_id: sensor.energy_total_consumption
-    state_characteristic: mean
-    max_age:
-      minutes: 5
-    precision: 1
-  - platform: statistics
-    name: "InfluxDB Energy Solar Self Consumption"
-    unique_id: influxdb_energy_solar_self_consumption
-    entity_id: sensor.energy_self_consumption
-    state_characteristic: mean
-    max_age:
-      minutes: 5
-    precision: 1
-  - platform: statistics
-    name: "InfluxDB Energy Heat Pump Loss Electric"
-    unique_id: influxdb_energy_heat_pump_loss_electric
-    entity_id: sensor.energy_boesch_heat_pump_loss
-    state_characteristic: mean
-    max_age:
-      minutes: 5
-    precision: 3
-  - platform: statistics
-    name: "InfluxDB Energy Heat Pump Total Electric"
-    unique_id: influxdb_energy_heat_pump_total_electric
-    entity_id: sensor.energy_boesch_heat_pump_total
-    state_characteristic: mean
-    max_age:
-      minutes: 5
-    precision: 3
-  - platform: statistics
-    name: "InfluxDB Energy Heat Pump Heating Electric"
-    unique_id: influxdb_energy_heat_pump_heating_electric
-    entity_id: sensor.energy_boesch_heat_pump_heating
-    state_characteristic: mean
-    max_age:
-      minutes: 5
-    precision: 3
-  - platform: statistics
-    name: "InfluxDB Energy Heat Pump Water Electric"
-    unique_id: influxdb_energy_heat_pump_water_electric
-    entity_id: sensor.energy_boesch_heat_pump_water
-    state_characteristic: mean
-    max_age:
-      minutes: 5
-    precision: 3
-  - platform: statistics
-    name: "InfluxDB Energy Heat Pump Total Heat"
-    unique_id: influxdb_energy_heat_pump_total_heat
-    entity_id: sensor.heat_boesch_heat_pump_total
-    state_characteristic: mean
-    max_age:
-      minutes: 5
-    precision: 3
-  - platform: statistics
-    name: "InfluxDB Energy Heat Pump Heating Heat"
-    unique_id: influxdb_energy_heat_pump_heating_heat
-    entity_id: sensor.heat_boesch_heat_pump_heating
-    state_characteristic: mean
-    max_age:
-      minutes: 5
-    precision: 3
-  - platform: statistics
-    name: "InfluxDB Energy Heat Pump Water Heat"
-    unique_id: influxdb_energy_heat_pump_water_heat
-    entity_id: sensor.heat_boesch_heat_pump_water
-    state_characteristic: mean
-    max_age:
-      minutes: 5
-    precision: 3
-  - platform: statistics
-    name: "InfluxDB Energy Household"
-    unique_id: influxdb_energy_household
-    entity_id: sensor.energy_household
-    state_characteristic: mean
-    max_age:
-      minutes: 5
-    precision: 1
-  - platform: statistics
-    name: "InfluxDB Energy Solar Total Produced"
-    unique_id: influxdb_energy_solar_total_produced
-    entity_id: sensor.technikraum_wechselrichter_pv_energy_total
-    state_characteristic: mean
-    max_age:
-      minutes: 5
-    precision: 1
-  - platform: statistics
-    name: "InfluxDB Energy Grid Import"
-    unique_id: influxdb_energy_grid_import
-    entity_id: sensor.technikraum_fronius_smartmeter_real_energy_consumed
-    state_characteristic: mean
-    max_age:
-      minutes: 5
-    precision: 1
-  - platform: statistics
-    name: "InfluxDB Energy Grid Export"
-    unique_id: influxdb_energy_grid_export
-    entity_id: sensor.technikraum_fronius_smartmeter_real_energy_produced
-    state_characteristic: mean
-    max_age:
-      minutes: 5
-    precision: 1
-  - platform: statistics
-    name: "InfluxDB Energy Battery Discharging"
-    unique_id: influxdb_energy_battery_discharging
-    entity_id: sensor.julia_walland_battery_discharging_energy_total
-    state_characteristic: mean
-    max_age:
-      minutes: 5
-    precision: 1
-  - platform: statistics
-    name: "InfluxDB Energy Battery Charging"
-    unique_id: influxdb_energy_battery_charging
-    entity_id: sensor.julia_walland_battery_charging_energy_total
-    state_characteristic: mean
-    max_age:
-      minutes: 5
-    precision: 1
-  - platform: statistics
-    name: "InfluxDB Solar Relative Autonomy"
-    unique_id: influxdb_solar_relative_autonomy
-    entity_id: sensor.solarnet_relative_autonomy
-    state_characteristic: mean
-    max_age:
-      minutes: 5
-    precision: 1
+  # - platform: statistics
+  #   name: "InfluxDB Aussentemperatur"
+  #   unique_id: influxdb_aussentemperatur
+  #   entity_id: sensor.boesch_heizkreis_aussentemperatur
+  #   state_characteristic: mean
+  #   max_age:
+  #     minutes: 5
+  #   precision: 1
+  # - platform: statistics
+  #   name: "InfluxDB Energy Total Consumption"
+  #   unique_id: influxdb_energy_total_consumption
+  #   entity_id: sensor.energy_total_consumption
+  #   state_characteristic: mean
+  #   max_age:
+  #     minutes: 5
+  #   precision: 1
+  # - platform: statistics
+  #   name: "InfluxDB Energy Solar Self Consumption"
+  #   unique_id: influxdb_energy_solar_self_consumption
+  #   entity_id: sensor.energy_self_consumption
+  #   state_characteristic: mean
+  #   max_age:
+  #     minutes: 5
+  #   precision: 1
+  # - platform: statistics
+  #   name: "InfluxDB Energy Heat Pump Loss Electric"
+  #   unique_id: influxdb_energy_heat_pump_loss_electric
+  #   entity_id: sensor.energy_boesch_heat_pump_loss
+  #   state_characteristic: mean
+  #   max_age:
+  #     minutes: 5
+  #   precision: 3
+  # - platform: statistics
+  #   name: "InfluxDB Energy Heat Pump Total Electric"
+  #   unique_id: influxdb_energy_heat_pump_total_electric
+  #   entity_id: sensor.energy_boesch_heat_pump_total
+  #   state_characteristic: mean
+  #   max_age:
+  #     minutes: 5
+  #   precision: 3
+  # - platform: statistics
+  #   name: "InfluxDB Energy Heat Pump Heating Electric"
+  #   unique_id: influxdb_energy_heat_pump_heating_electric
+  #   entity_id: sensor.energy_boesch_heat_pump_heating
+  #   state_characteristic: mean
+  #   max_age:
+  #     minutes: 5
+  #   precision: 3
+  # - platform: statistics
+  #   name: "InfluxDB Energy Heat Pump Water Electric"
+  #   unique_id: influxdb_energy_heat_pump_water_electric
+  #   entity_id: sensor.energy_boesch_heat_pump_water
+  #   state_characteristic: mean
+  #   max_age:
+  #     minutes: 5
+  #   precision: 3
+  # - platform: statistics
+  #   name: "InfluxDB Energy Heat Pump Total Heat"
+  #   unique_id: influxdb_energy_heat_pump_total_heat
+  #   entity_id: sensor.heat_boesch_heat_pump_total
+  #   state_characteristic: mean
+  #   max_age:
+  #     minutes: 5
+  #   precision: 3
+  # - platform: statistics
+  #   name: "InfluxDB Energy Heat Pump Heating Heat"
+  #   unique_id: influxdb_energy_heat_pump_heating_heat
+  #   entity_id: sensor.heat_boesch_heat_pump_heating
+  #   state_characteristic: mean
+  #   max_age:
+  #     minutes: 5
+  #   precision: 3
+  # - platform: statistics
+  #   name: "InfluxDB Energy Heat Pump Water Heat"
+  #   unique_id: influxdb_energy_heat_pump_water_heat
+  #   entity_id: sensor.heat_boesch_heat_pump_water
+  #   state_characteristic: mean
+  #   max_age:
+  #     minutes: 5
+  #   precision: 3
+  # - platform: statistics
+  #   name: "InfluxDB Energy Household"
+  #   unique_id: influxdb_energy_household
+  #   entity_id: sensor.energy_household
+  #   state_characteristic: mean
+  #   max_age:
+  #     minutes: 5
+  #   precision: 1
+  # - platform: statistics
+  #   name: "InfluxDB Energy Solar Total Produced"
+  #   unique_id: influxdb_energy_solar_total_produced
+  #   entity_id: sensor.technikraum_wechselrichter_pv_energy_total
+  #   state_characteristic: mean
+  #   max_age:
+  #     minutes: 5
+  #   precision: 1
+  # - platform: statistics
+  #   name: "InfluxDB Energy Grid Import"
+  #   unique_id: influxdb_energy_grid_import
+  #   entity_id: sensor.technikraum_fronius_smartmeter_real_energy_consumed
+  #   state_characteristic: mean
+  #   max_age:
+  #     minutes: 5
+  #   precision: 1
+  # - platform: statistics
+  #   name: "InfluxDB Energy Grid Export"
+  #   unique_id: influxdb_energy_grid_export
+  #   entity_id: sensor.technikraum_fronius_smartmeter_real_energy_produced
+  #   state_characteristic: mean
+  #   max_age:
+  #     minutes: 5
+  #   precision: 1
+  # - platform: statistics
+  #   name: "InfluxDB Energy Battery Discharging"
+  #   unique_id: influxdb_energy_battery_discharging
+  #   entity_id: sensor.julia_walland_battery_discharging_energy_total
+  #   state_characteristic: mean
+  #   max_age:
+  #     minutes: 5
+  #   precision: 1
+  # - platform: statistics
+  #   name: "InfluxDB Energy Battery Charging"
+  #   unique_id: influxdb_energy_battery_charging
+  #   entity_id: sensor.julia_walland_battery_charging_energy_total
+  #   state_characteristic: mean
+  #   max_age:
+  #     minutes: 5
+  #   precision: 1
+  # - platform: statistics
+  #   name: "InfluxDB Solar Relative Autonomy"
+  #   unique_id: influxdb_solar_relative_autonomy
+  #   entity_id: sensor.solarnet_relative_autonomy
+  #   state_characteristic: mean
+  #   max_age:
+  #     minutes: 5
+  #   precision: 1
