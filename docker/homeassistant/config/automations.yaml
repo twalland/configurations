@@ -1,0 +1,201 @@
+- id: '1797238079267'
+  alias: Temperature Watcher
+  description: Warning if any of the temperatur sensors drops below 18°C for more than 1 minute.
+  triggers:
+  - trigger: temperature.crossed_threshold
+    target:
+      entity_id: 
+      - sensor.temp_display_1_temperature
+      - sensor.temp_2_temperature
+      - sensor.temp_3_temperature
+      - sensor.temp_4_temperature
+      - sensor.temp_5_temperature
+      - sensor.temp_6_temperature
+      - sensor.temp_7_temperature
+    options:
+      behavior: each
+      for: 00:01:00
+      threshold:
+        type: below
+        value:
+          active_choice: number
+          number: 18
+          unit_of_measurement: °C
+  conditions: []
+  actions:
+  - action: persistent_notification.create
+    data:
+      notification_id: temp_watcher_alert_{{ trigger.entity_id }}
+      title: Low Temperature Warning
+      message: '{{ area_name(trigger.entity_id) or state_attr(trigger.entity_id, ''friendly_name'')
+        or trigger.entity_id }} @ {{ states(trigger.entity_id) }} {{ state_attr(trigger.entity_id,
+        ''unit_of_measurement'') or ''°C'' }}.'
+  - action: notify.mobile_app_thomas_iphone
+    data:
+      title: Low Temperature Warning
+      message: '{{ area_name(trigger.entity_id) or state_attr(trigger.entity_id, ''friendly_name'')
+        or trigger.entity_id }} @ {{ states(trigger.entity_id) }} {{ state_attr(trigger.entity_id,
+        ''unit_of_measurement'') or ''°C'' }}.'
+  mode: queued
+- id: '1797238079268'
+  alias: Humidity Watcher
+  description: Warning if any of the humidity sensors rises above 65% for more than 1 minute.
+  triggers:
+  - trigger: numeric_state
+    entity_id:
+    - sensor.temp_display_1_humidity
+    - sensor.temp_2_humidity
+    - sensor.temp_3_humidity
+    - sensor.temp_4_humidity
+    - sensor.temp_5_humidity
+    - sensor.temp_6_humidity
+    - sensor.temp_7_humidity
+    above: 65
+    for: 00:01:00
+  conditions: []
+  actions:
+  - action: persistent_notification.create
+    data:
+      notification_id: humidity_watcher_alert_{{ trigger.entity_id }}
+      title: High Humidity Warning
+      message: '{{ area_name(trigger.entity_id) or state_attr(trigger.entity_id, ''friendly_name'')
+        or trigger.entity_id }} @ {{ states(trigger.entity_id) }} {{ state_attr(trigger.entity_id,
+        ''unit_of_measurement'') or ''%'' }}.'
+  - action: notify.mobile_app_thomas_iphone
+    data:
+      title: High Humidity Warning
+      message: '{{ area_name(trigger.entity_id) or state_attr(trigger.entity_id, ''friendly_name'')
+        or trigger.entity_id }} @ {{ states(trigger.entity_id) }} {{ state_attr(trigger.entity_id,
+        ''unit_of_measurement'') or ''%'' }}.'
+  mode: queued
+- id: '1797238079269'
+  alias: Heat Warning
+  description: Warning if any of the temperature sensors reaches or exceeds 25 °C for 1 minute.
+  triggers:
+  - trigger: temperature.crossed_threshold
+    target:
+      entity_id:
+      - sensor.temp_display_1_temperature
+      - sensor.temp_2_temperature
+      - sensor.temp_3_temperature
+      - sensor.temp_4_temperature
+      - sensor.temp_5_temperature
+      - sensor.temp_6_temperature
+      - sensor.temp_7_temperature
+    options:
+      behavior: each
+      for: 00:01:00
+      threshold:
+        type: above
+        value:
+          active_choice: number
+          number: 24.9
+          unit_of_measurement: °C
+  conditions: []
+  actions:
+  - action: persistent_notification.create
+    data:
+      notification_id: heat_warning_alert_{{ trigger.entity_id }}
+      title: Heat Warning
+      message: '{{ area_name(trigger.entity_id) or state_attr(trigger.entity_id, ''friendly_name'')
+        or trigger.entity_id }} @ {{ states(trigger.entity_id) }} {{ state_attr(trigger.entity_id,
+        ''unit_of_measurement'') or ''°C'' }}.'
+  - action: notify.mobile_app_thomas_iphone
+    data:
+      title: Heat Warning
+      message: '{{ area_name(trigger.entity_id) or state_attr(trigger.entity_id, ''friendly_name'')
+        or trigger.entity_id }} @ {{ states(trigger.entity_id) }} {{ state_attr(trigger.entity_id,
+        ''unit_of_measurement'') or ''°C'' }}.'
+  mode: queued
+- id: '1797238079270'
+  alias: Boesch Status Alarm
+  description: Warning when Boesch Status Code is 1 (Alarm).
+  triggers:
+  - trigger: state
+    entity_id:
+    - sensor.boesch_status_code
+    to: '1'
+  conditions: []
+  actions:
+  - action: persistent_notification.create
+    data:
+      notification_id: boesch_status_alarm
+      title: Boesch Heat Pump Alarm
+      message: 'Boesch Status: {{ states(''sensor.boesch_status_text'') }} (Code {{
+        states(''sensor.boesch_status_code'') }}).'
+  - action: notify.mobile_app_thomas_iphone
+    data:
+      title: Boesch Heat Pump Alarm
+      message: 'Boesch Status: {{ states(''sensor.boesch_status_text'') }} (Code {{
+        states(''sensor.boesch_status_code'') }}).'
+  mode: single
+- id: '1797238079271'
+  alias: Morning Window Airing Watcher
+  description: Notify if temp_5 or temp_6 does not drop by at least 1 °C between 07:00 and 10:00.
+  triggers:
+  - trigger: time
+    at: 07:00:00
+  conditions: []
+  actions:
+  - parallel:
+    - sequence:
+      - variables:
+          start_temp: '{{ states(''sensor.temp_5_temperature'') | float(0) }}'
+      - wait_for_trigger:
+        - trigger: template
+          value_template: '{{ states(''sensor.temp_5_temperature'') | float(999) <= (start_temp - 1) }}'
+        timeout: 03:00:00
+        continue_on_timeout: true
+      - if:
+        - condition: template
+          value_template: '{{ not wait.completed }}'
+        then:
+        - action: persistent_notification.create
+          data:
+            notification_id: window_airing_alert_temp_5
+            title: Window Airing Reminder
+            message: '{{ area_name(''sensor.temp_5_temperature'') or state_attr(''sensor.temp_5_temperature'',
+              ''friendly_name'') or ''sensor.temp_5_temperature'' }} did not drop by 1 °C between 07:00 and 10:00 (still {{ states(''sensor.temp_5_temperature'') }} °C).'
+        - action: notify.mobile_app_thomas_iphone
+          data:
+            title: Window Airing Reminder
+            message: '{{ area_name(''sensor.temp_5_temperature'') or state_attr(''sensor.temp_5_temperature'',
+              ''friendly_name'') or ''sensor.temp_5_temperature'' }} did not drop by 1 °C between 07:00 and 10:00 (still {{ states(''sensor.temp_5_temperature'') }} °C).'
+        - event: airing_alert_johanna
+        # - action: notify.email
+        #   data:
+        #     target: johanna.walland@gmail.com
+        #     title: Window Airing Reminder
+        #     message: '{{ area_name(''sensor.temp_5_temperature'') or state_attr(''sensor.temp_5_temperature'',
+        #       ''friendly_name'') or ''sensor.temp_5_temperature'' }} did not drop by 1 °C between 07:00 and 10:00 (still {{ states(''sensor.temp_5_temperature'') }} °C).'
+    - sequence:
+      - variables:
+          start_temp: '{{ states(''sensor.temp_6_temperature'') | float(0) }}'
+      - wait_for_trigger:
+        - trigger: template
+          value_template: '{{ states(''sensor.temp_6_temperature'') | float(999) <= (start_temp - 1) }}'
+        timeout: 03:00:00
+        continue_on_timeout: true
+      - if:
+        - condition: template
+          value_template: '{{ not wait.completed }}'
+        then:
+        - action: persistent_notification.create
+          data:
+            notification_id: window_airing_alert_temp_6
+            title: Window Airing Reminder
+            message: '{{ area_name(''sensor.temp_6_temperature'') or state_attr(''sensor.temp_6_temperature'',
+              ''friendly_name'') or ''sensor.temp_6_temperature'' }} did not drop by 1 °C between 07:00 and 10:00 (still {{ states(''sensor.temp_6_temperature'') }} °C).'
+        - action: notify.mobile_app_thomas_iphone
+          data:
+            title: Window Airing Reminder
+            message: '{{ area_name(''sensor.temp_6_temperature'') or state_attr(''sensor.temp_6_temperature'',
+              ''friendly_name'') or ''sensor.temp_6_temperature'' }} did not drop by 1 °C between 07:00 and 10:00 (still {{ states(''sensor.temp_6_temperature'') }} °C).'
+        - event: airing_alert_sophia
+        # - action: notify.email
+        #   data:
+        #     target: sophia.walland@gmail.com
+        #     title: Window Airing Reminder
+        #     message: '{{ area_name(''sensor.temp_6_temperature'') or state_attr(''sensor.temp_6_temperature'',
+        #       ''friendly_name'') or ''sensor.temp_6_temperature'' }} did not drop by 1 °C between 07:00 and 10:00 (still {{ states(''sensor.temp_6_temperature'') }} °C).'
+  mode: single

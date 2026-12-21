@@ -33,6 +33,7 @@ ln -s /Users/thomas/Github/configurations/docker/grafana/docker-compose.yml /Use
 mkdir -p "/Users/thomas/Docker/Home Assistant/config"
 ln -s /Users/thomas/Github/configurations/docker/homeassistant/docker-compose.yml "/Users/thomas/Docker/Home Assistant/docker-compose.yml"
 ln /Users/thomas/Github/configurations/docker/homeassistant/config/configuration.yaml "/Users/thomas/Docker/Home Assistant/config/configuration.yaml"
+ln /Users/thomas/Github/configurations/docker/homeassistant/config/automations.yaml "/Users/thomas/Docker/Home Assistant/config/automations.yaml"
 
 # Homepage
 mkdir -p /Users/thomas/Docker/Homepage/config

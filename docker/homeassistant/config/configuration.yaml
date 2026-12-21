@@ -545,6 +545,42 @@ modbus:
         scan_interval: 60
 
 template:
+  - triggers:
+      - trigger: event
+        event_type: airing_alert_johanna
+      - trigger: homeassistant
+        event: start
+      - trigger: event
+        event_type: event_template_reloaded
+    sensor:
+      - name: "Airing Alert Johanna"
+        unique_id: airing_alert_johanna
+        state_class: total_increasing
+        state: >
+          {% if trigger.platform == 'event' and trigger.event.event_type == 'airing_alert_johanna' %}
+            {{ (this.state | int(0)) + 1 }}
+          {% else %}
+            {{ this.state | int(0) }}
+          {% endif %}
+
+  - triggers:
+      - trigger: event
+        event_type: airing_alert_sophia
+      - trigger: homeassistant
+        event: start
+      - trigger: event
+        event_type: event_template_reloaded
+    sensor:
+      - name: "Airing Alert Sophia"
+        unique_id: airing_alert_sophia
+        state_class: total_increasing
+        state: >
+          {% if trigger.platform == 'event' and trigger.event.event_type == 'airing_alert_sophia' %}
+            {{ (this.state | int(0)) + 1 }}
+          {% else %}
+            {{ this.state | int(0) }}
+          {% endif %}
+
   - sensor:
       - name: "Boesch Status Text"
         unique_id: boesch_status_text
