@@ -1,6 +1,10 @@
 # Loads default set of integrations. Do not remove.
 default_config:
 
+homeassistant:
+  allowlist_external_dirs:
+    - "/config"
+
 # Load frontend themes from the themes folder
 frontend:
   themes: !include_dir_merge_named themes
@@ -1021,3 +1025,70 @@ sensor:
   #   max_age:
   #     minutes: 5
   #   precision: 1
+
+rest:
+  - resource: http://10.1.1.2:61209/
+    scan_interval: 5
+    sensor:
+      - name: "Mac Mini System Power"
+        unique_id: mac_mini_system_power
+        unit_of_measurement: "W"
+        device_class: power
+        state_class: measurement
+        value_template: "{{ value_json.sys_power | round(2) }}"
+
+      - name: "Mac Mini CPU Power"
+        unique_id: mac_mini_cpu_power
+        unit_of_measurement: "W"
+        device_class: power
+        state_class: measurement
+        value_template: "{{ value_json.cpu_power | round(2) }}"
+
+      - name: "Mac Mini GPU Power"
+        unique_id: mac_mini_gpu_power
+        unit_of_measurement: "W"
+        device_class: power
+        state_class: measurement
+        value_template: "{{ value_json.gpu_power | round(2) }}"
+
+      - name: "Mac Mini RAM Power"
+        unique_id: mac_mini_ram_power
+        unit_of_measurement: "W"
+        device_class: power
+        state_class: measurement
+        value_template: "{{ value_json.ram_power | round(2) }}"
+
+      - name: "Mac Mini CPU Temperature"
+        unique_id: mac_mini_cpu_temperature
+        unit_of_measurement: "°C"
+        device_class: temperature
+        state_class: measurement
+        value_template: "{{ value_json.temp.cpu_temp_avg | round(1) }}"
+
+      - name: "Mac Mini GPU Temperature"
+        unique_id: mac_mini_gpu_temperature
+        unit_of_measurement: "°C"
+        device_class: temperature
+        state_class: measurement
+        value_template: "{{ value_json.temp.gpu_temp_avg | round(1) }}"
+
+      - name: "Mac Mini Fan Speed"
+        unique_id: mac_mini_fan_speed
+        unit_of_measurement: "RPM"
+        state_class: measurement
+        icon: mdi:fan
+        value_template: "{{ value_json.fans[0].rpm }}"
+
+      - name: "Mac Mini Uptime"
+        unique_id: mac_mini_uptime
+        unit_of_measurement: "s"
+        device_class: duration
+        state_class: total_increasing
+        value_template: "{{ value_json.uptime }}"
+
+      - name: "Mac Mini Memory Pressure"
+        unique_id: mac_mini_memory_pressure
+        unit_of_measurement: "%"
+        state_class: measurement
+        icon: mdi:memory
+        value_template: "{{ value_json.memory.pressure_percent }}"

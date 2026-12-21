@@ -199,3 +199,33 @@
         #     message: '{{ area_name(''sensor.temp_6_temperature'') or state_attr(''sensor.temp_6_temperature'',
         #       ''friendly_name'') or ''sensor.temp_6_temperature'' }} did not drop by 1 °C between 07:00 and 10:00 (still {{ states(''sensor.temp_6_temperature'') }} °C).'
   mode: single
+- id: '1797238079272'
+  alias: Water Leak Warning
+  description: Warning when any water sensor changes from dry to wet.
+  triggers:
+  - trigger: state
+    entity_id:
+    - binary_sensor.water_1
+    - binary_sensor.water_2
+    from: 'off'
+    to: 'on'
+  conditions: []
+  actions:
+  - action: persistent_notification.create
+    data:
+      notification_id: water_leak_alert_{{ trigger.entity_id }}
+      title: Water Leak Warning
+      message: '{{ area_name(trigger.entity_id) or state_attr(trigger.entity_id, ''friendly_name'')
+        or trigger.entity_id }} detected water!'
+  - action: notify.mobile_app_thomas_iphone
+    data:
+      title: Water Leak Warning
+      message: '{{ area_name(trigger.entity_id) or state_attr(trigger.entity_id, ''friendly_name'')
+        or trigger.entity_id }} detected water!'
+      data:
+        push:
+          sound:
+            name: default
+            critical: 1
+            volume: 1.0
+  mode: queued
